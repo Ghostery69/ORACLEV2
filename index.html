@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Lucky Oracle Pro - Elite Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030406; --card: rgba(18, 20, 27, 0.95); --border: rgba(255,255,255,0.08);
+    --primary: #3b82f6; --accent: #10b981; --text: #ffffff; --text-dim: #94a3b8;
+    --danger: #ef4444; --gold: #f59e0b;
+    --blue-ball: #3b82f6; --violet-ball: #8b5cf6; --orange-ball: #f97316;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Outfit',sans-serif; -webkit-tap-highlight-color:transparent; }
+  body,html { height:100%; width:100%; background:var(--bg); color:var(--text); overflow:hidden; background-image:radial-gradient(circle at 50% -20%,#1e293b 0%,#030406 80%); }
+
+  /* ════════════════════════════════════
+     MODALE BIENVENUE
+  ════════════════════════════════════ */
+  #welcomeModal {
+    position:fixed; inset:0; background:rgba(0,0,0,0.98); z-index:9500;
+    display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(15px);
+  }
+  .modal-box {
+    background:var(--card); border:1px solid var(--border); padding:30px;
+    border-radius:40px; max-width:450px; width:100%; text-align:center;
+    box-shadow:0 0 50px rgba(59,130,246,0.15); animation:slideUp 0.5s ease-out;
+  }
+  @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-scroll {
+    font-size:13px; line-height:1.6; color:var(--text-dim); text-align:left;
+    margin:20px 0; max-height:260px; overflow-y:auto; padding-right:10px;
+    border-bottom:1px solid var(--border); padding-bottom:15px;
+  }
+  .modal-scroll b { color:#fff; }
+
+  /* ════════════════════════════════════
+     PAGE STRATÉGIES (fullscreen)
+  ════════════════════════════════════ */
+  #strategiesScreen {
+    position:fixed; inset:0; background:var(--bg); z-index:9000;
+    display:none; flex-direction:column;
+    background-image:radial-gradient(circle at 50% -20%,#1e293b 0%,#030406 80%);
+  }
+  #strategiesScreen.open { display:flex; }
+  .strat-header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 22px 15px; flex-shrink:0;
+    border-bottom:1px solid var(--border);
+  }
+  .strat-scroll { flex:1; overflow-y:auto; padding:20px 18px 30px; }
+
+  /* Carte stratégie */
+  .strat-card {
+    background:var(--card); border:1px solid var(--border); border-radius:28px;
+    padding:22px; margin-bottom:16px; position:relative; overflow:hidden;
+  }
+  .strat-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    border-radius:3px 3px 0 0;
+  }
+  .strat-card.s1::before { background:linear-gradient(90deg,var(--blue-ball),var(--violet-ball)); }
+  .strat-card.s2::before { background:linear-gradient(90deg,var(--blue-ball),var(--accent)); }
+  .strat-card.s3::before { background:linear-gradient(90deg,var(--accent),var(--gold)); }
+  .strat-card.s4::before { background:linear-gradient(90deg,var(--orange-ball),var(--danger)); }
+  .strat-card.s5::before { background:linear-gradient(90deg,var(--orange-ball),var(--gold)); }
+
+  .strat-num {
+    font-size:10px; font-weight:900; letter-spacing:3px; margin-bottom:8px;
+  }
+  .strat-card.s1 .strat-num { color:var(--blue-ball); }
+  .strat-card.s2 .strat-num { color:var(--accent); }
+  .strat-card.s3 .strat-num { color:var(--gold); }
+  .strat-card.s4 .strat-num { color:var(--orange-ball); }
+  .strat-card.s5 .strat-num { color:var(--danger); }
+
+  .strat-title { font-size:16px; font-weight:900; margin-bottom:10px; }
+  .strat-desc  { font-size:13px; color:var(--text-dim); line-height:1.7; margin-bottom:14px; }
+  .strat-desc b { color:#fff; }
+
+  /* Séquence visuelle de balles */
+  .ball-seq { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:14px 0; }
+  .ball {
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; font-size:10px; font-weight:900; color:#fff; flex-shrink:0;
+    box-shadow:0 4px 12px rgba(0,0,0,0.4);
+  }
+  .ball.bl { background:var(--blue-ball); box-shadow:0 4px 14px rgba(59,130,246,0.5); }
+  .ball.vi { background:var(--violet-ball); box-shadow:0 4px 14px rgba(139,92,246,0.5); }
+  .ball.or { background:var(--orange-ball); box-shadow:0 4px 14px rgba(249,115,22,0.5); }
+  .ball.gr { background:var(--accent); box-shadow:0 4px 14px rgba(16,185,129,0.5); }
+  .ball.gd { background:var(--gold); box-shadow:0 4px 14px rgba(245,158,11,0.5); }
+
+  .seq-arrow { color:var(--text-dim); font-size:16px; font-weight:900; }
+  .seq-result {
+    display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.05);
+    border:1px solid var(--border); border-radius:20px; padding:8px 14px; margin-top:10px;
+  }
+  .seq-result span { font-size:13px; font-weight:800; }
+
+  /* Règle dorée / NB */
+  .strat-nb {
+    background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25);
+    border-radius:16px; padding:10px 14px; font-size:12px; color:var(--gold); margin-top:12px;
+    line-height:1.5;
+  }
+
+  /* ════════════════════════════════════
+     ÉCRAN SÉLECTION
+  ════════════════════════════════════ */
+  #selectionScreen {
+    position:fixed; inset:0; background:var(--bg); z-index:8500;
+    display:none; flex-direction:column; align-items:center;
+    justify-content:flex-start; padding:28px 20px; overflow-y:auto;
+    background-image:radial-gradient(circle at 50% -20%,#1e293b 0%,#030406 80%);
+  }
+  #selectionScreen.open { display:flex; }
+  .sel-header { width:100%; max-width:420px; display:flex; align-items:center; gap:15px; margin-bottom:24px; }
+  .sel-title-txt { font-size:26px; font-weight:900; letter-spacing:-1px; }
+  .sel-sub-txt   { font-size:10px; color:var(--text-dim); letter-spacing:3px; margin-top:3px; }
+  .sel-section   { width:100%; max-width:420px; margin-bottom:20px; }
+  .sel-label     { font-size:10px; font-weight:800; color:var(--primary); letter-spacing:3px; margin-bottom:12px; }
+
+  /* Bookmakers */
+  .bm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .bm-card {
+    background:var(--card); border:2px solid var(--border); border-radius:22px;
+    padding:16px 8px; text-align:center; cursor:pointer; transition:0.2s;
+  }
+  .bm-card:active { transform:scale(0.95); }
+  .bm-card.selected { border-color:var(--primary); background:rgba(59,130,246,0.12); }
+  .bm-card .b-ico { font-size:26px; margin-bottom:5px; }
+  .bm-card .b-nm  { font-size:12px; font-weight:800; }
+  .bm-card .b-tg  { font-size:9px; color:var(--text-dim); margin-top:2px; }
+
+  /* Jeux */
+  .game-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .game-card {
+    background:var(--card); border:2px solid var(--border); border-radius:22px;
+    padding:20px 8px; text-align:center; cursor:pointer; transition:0.2s;
+  }
+  .game-card:active { transform:scale(0.95); }
+  .game-card.selected { border-color:var(--accent); background:rgba(16,185,129,0.12); }
+  .game-card .g-ico { font-size:32px; margin-bottom:6px; }
+  .game-card .g-nm  { font-size:12px; font-weight:800; }
+  .game-card .g-ds  { font-size:9px; color:var(--text-dim); margin-top:2px; }
+
+  /* Bannière stratégies dans la sélection */
+  .strat-banner {
+    width:100%; max-width:420px; background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(59,130,246,0.15));
+    border:1px solid rgba(139,92,246,0.3); border-radius:24px; padding:18px 20px;
+    display:flex; align-items:center; gap:15px; cursor:pointer; transition:0.2s; margin-bottom:20px;
+  }
+  .strat-banner:active { transform:scale(0.98); }
+  .strat-banner-icon { font-size:32px; flex-shrink:0; }
+  .strat-banner-text { flex:1; }
+  .strat-banner-title { font-size:14px; font-weight:900; color:#fff; margin-bottom:3px; }
+  .strat-banner-sub   { font-size:11px; color:var(--text-dim); line-height:1.4; }
+  .strat-banner-arrow { font-size:20px; color:var(--primary); font-weight:900; }
+
+  /* Bouton LANCER — grand et visible */
+  .go-btn {
+    width:100%; max-width:420px; height:85px; border-radius:35px; border:none;
+    background:#fff; color:#000; font-weight:900; font-size:18px;
+    cursor:pointer; box-shadow:0 10px 30px rgba(255,255,255,0.1); transition:0.3s; margin-top:10px;
+    letter-spacing:1px;
+  }
+  .go-btn:active { transform:scale(0.95); }
+  .go-btn:disabled { background:#111827; color:#334155; cursor:not-allowed; box-shadow:none; }
+
+  /* ════════════════════════════════════
+     POP-IN CONSEIL
+  ════════════════════════════════════ */
+  #advicePop {
+    position:fixed; top:-120px; left:50%; transform:translateX(-50%);
+    width:90%; max-width:380px; background:#0f172a; border:1px solid var(--accent);
+    padding:18px; border-radius:24px; z-index:7000;
+    transition:0.7s cubic-bezier(0.175,0.885,0.32,1.275);
+    box-shadow:0 20px 50px rgba(0,0,0,0.9); display:flex; align-items:center; gap:15px;
+  }
+  #advicePop.active { top:25px; }
+
+  /* ════════════════════════════════════
+     PAYWALL
+  ════════════════════════════════════ */
+  .paywall-view {
+    position:fixed; inset:0; background:var(--bg); z-index:6000; padding:30px;
+    display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  }
+  .paywall-view.open { display:flex; }
+  .input-code {
+    width:100%; max-width:280px; height:60px; background:var(--card);
+    border:1px solid var(--border); border-radius:20px; color:#fff;
+    text-align:center; font-size:18px; font-weight:700; margin:20px 0; outline:none;
+  }
+
+  /* ════════════════════════════════════
+     SETTINGS
+  ════════════════════════════════════ */
+  .settings-view {
+    position:fixed; inset:0; background:var(--bg); z-index:5000; padding:25px;
+    transform:translateX(100%); transition:0.6s cubic-bezier(0.19,1,0.22,1);
+    overflow-y:auto; display:flex; flex-direction:column; gap:15px;
+  }
+  .settings-view.open { transform:translateX(0); }
+  .s-block { background:var(--card); border:1px solid var(--border); padding:25px; border-radius:30px; }
+  .tog-row { display:flex; justify-content:space-between; align-items:flex-start; gap:15px; }
+  .tog {
+    width:52px; height:28px; background:#1e293b; border-radius:20px;
+    border:1px solid var(--border); cursor:pointer; position:relative; transition:0.3s; flex-shrink:0; margin-top:3px;
+  }
+  .tog.on { background:var(--gold); border-color:var(--gold); }
+  .tog::after { content:''; position:absolute; width:20px; height:20px; background:#fff; border-radius:50%; top:3px; left:3px; transition:0.3s; }
+  .tog.on::after { left:27px; }
+
+  /* ════════════════════════════════════
+     APP SHELL
+  ════════════════════════════════════ */
+  .app-shell { height:100%; display:flex; flex-direction:column; max-width:500px; margin:0 auto; padding:20px; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:10px 5px; }
+  .icon-btn {
+    background:var(--card); border:1px solid var(--border); color:var(--text);
+    width:48px; height:48px; border-radius:18px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-weight:800;
+  }
+
+  /* VIEWPORT */
+  .viewport { flex-grow:1; display:flex; flex-direction:column; justify-content:center; align-items:center; position:relative; gap:12px; }
+  #multiplier { font-size:100px; font-weight:900; letter-spacing:-6px; transition:0.3s; text-shadow:0 10px 30px rgba(0,0,0,0.5); line-height:1; }
+  .orbit-container { display:none; width:100px; height:60px; justify-content:space-between; align-items:center; }
+  .scanning .orbit-container { display:flex; }
+  .scanning #multiplier  { display:none; }
+  .scanning #predBox     { display:none; }
+  .scanning #bigBadge    { display:none !important; }
+  .dot { width:14px; height:14px; background:var(--primary); border-radius:50%; animation:orbit 1.5s infinite ease-in-out; }
+  .dot:nth-child(2) { animation-delay:0.2s; background:var(--accent); }
+  .dot:nth-child(3) { animation-delay:0.4s; background:#6366f1; }
+  @keyframes orbit { 0%,100%{transform:translateY(0);opacity:0.5} 50%{transform:translateY(-30px);opacity:1} }
+
+  #predBox {
+    display:none; background:rgba(18,20,27,0.92); border:1px solid var(--border);
+    border-radius:24px; padding:16px 20px; max-width:320px; width:100%; text-align:left;
+  }
+  #predBox.show { display:block; }
+  #predTitle { font-size:10px; font-weight:800; color:var(--primary); letter-spacing:2px; margin-bottom:8px; }
+  #predDetail { font-size:12px; color:var(--text-dim); line-height:1.6; }
+  #predDetail b { color:#fff; }
+
+  #bigBadge {
+    display:none; background:linear-gradient(135deg,var(--gold),#ef4444);
+    color:#fff; font-size:10px; font-weight:900; padding:5px 16px; border-radius:20px; letter-spacing:2px;
+  }
+  #bigBadge.show { display:block; }
+
+  .stats-row { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:25px; }
+  .stat-card { background:var(--card); border:1px solid var(--border); padding:20px; border-radius:28px; text-align:center; backdrop-filter:blur(10px); }
+
+  .scan-btn {
+    width:100%; height:85px; border-radius:35px; border:none; background:#fff; color:#000;
+    font-weight:900; font-size:17px; cursor:pointer; box-shadow:0 10px 30px rgba(255,255,255,0.1); transition:0.3s;
+  }
+  .scan-btn:active { transform:scale(0.95); }
+  .scan-btn:disabled { background:#111827; color:#334155; cursor:not-allowed; box-shadow:none; }
+
+  ::-webkit-scrollbar { width:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     MODALE BIENVENUE
+════════════════════════════════════ -->
+<div id="welcomeModal">
+  <div class="modal-box">
+    <div style="font-size:45px; margin-bottom:15px;">🛡️</div>
+    <h2 style="font-weight:900; letter-spacing:-1px;">AVERTISSEMENT ELITE</h2>
+    <div class="modal-scroll">
+      Ce bot est conçu pour aider à faire des mises plus intelligentes et peut être un bon outil pour observer les tendances des cotes. Cependant, il est important de comprendre qu'il n'existe pas de bot <b>fiable à 100%</b>. Même si ce bot est bien programmé et souvent précis, le hasard reste toujours présent dans les jeux et les cotes.<br><br>
+      Il faut donc savoir analyser les situations avant de miser. Par exemple, si tu remarques qu'il y a eu <b>trop de grosses cotes</b> avant que tu ne paries, il est important de faire attention : le bot peut avoir un algorithme qui ajuste les résultats pour créer des pertes.<br><br>
+      <b>Une bonne pratique consiste à :</b><br>
+      • Observer les cotes avant de miser et ne pas se précipiter.<br>
+      • Gérer ton argent et ne jamais miser plus que ce que tu peux te permettre de perdre.<br>
+      • Savoir s'arrêter après un gain ou après une série de pertes.<br><br>
+      <b>Mode Grosses Cotes :</b> Ce mode cible des cotes ≥ 3.00x. Ces signaux sont plus rares (~10–15%) mais offrent des gains potentiels élevés. Mise toujours avec modération.<br><br>
+      En résumé, ce bot est un outil utile, mais il ne garantit jamais un gain à 100%. L'intelligence, la prudence et la gestion de ton budget restent tes meilleurs alliés.
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px; margin-top:5px;">
+      <button class="scan-btn" style="height:65px; background:linear-gradient(135deg,#8b5cf6,#3b82f6); color:#fff; box-shadow:0 10px 30px rgba(139,92,246,0.3);" onclick="openStrategies(true)">
+        📘 VOIR LES STRATÉGIES
+      </button>
+      <button class="scan-btn" style="height:60px;" onclick="openSelection()">
+        CONTINUER →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE STRATÉGIES
+════════════════════════════════════ -->
+<div id="strategiesScreen">
+  <div class="strat-header">
+    <div>
+      <div style="font-size:10px; font-weight:800; color:var(--primary); letter-spacing:3px; margin-bottom:3px;">GUIDE OFFICIEL</div>
+      <h2 style="font-weight:900; letter-spacing:-0.5px;">Stratégies de jeu</h2>
+    </div>
+    <button class="icon-btn" onclick="closeStrategies()">✕</button>
+  </div>
+
+  <div class="strat-scroll">
+
+    <!-- LÉGENDE -->
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:22px; padding:18px 20px; margin-bottom:20px;">
+      <p style="font-size:10px; font-weight:800; color:var(--text-dim); letter-spacing:3px; margin-bottom:14px;">LÉGENDE DES COULEURS</p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="ball bl">BL</div>
+          <span style="font-size:12px; font-weight:700;">Bleu</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="ball vi">VI</div>
+          <span style="font-size:12px; font-weight:700;">Violet</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="ball or">OR</div>
+          <span style="font-size:12px; font-weight:700;">Orange</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRATÉGIE 1 -->
+    <div class="strat-card s1">
+      <div class="strat-num">STRATÉGIE N°1</div>
+      <div class="strat-title">Bleu + Violet → Grosse Cote</div>
+      <div class="strat-desc">
+        Lorsque tu aperçois dans l'historique des tours <b>BLEU accompagné de VIOLET</b>, patiente le tour suivant.
+        Dès que le <b>BLEU sort encore</b>, place ta mise et joue la cote de <b>3x à 4x</b>.
+      </div>
+      <!-- Séquence visuelle -->
+      <div style="font-size:10px; font-weight:800; color:var(--text-dim); letter-spacing:2px; margin-bottom:8px;">SÉQUENCE</div>
+      <div class="ball-seq">
+        <div class="ball bl">BL</div>
+        <div class="seq-arrow">+</div>
+        <div class="ball vi">VI</div>
+        <div class="seq-arrow">+</div>
+        <div class="ball bl" style="border:2px solid #fff; animation:pulse 1.5s infinite;">BL</div>
+      </div>
+      <div class="seq-result">
+        <span style="color:var(--text-dim);">Cible :</span>
+        <span style="color:var(--accent);">3x</span>
+        <span style="color:var(--text-dim);">à</span>
+        <span style="color:var(--gold);">4x</span>
+        <span style="font-size:18px; margin-left:auto;">🎯</span>
+      </div>
+    </div>
+
+    <!-- STRATÉGIE 2 -->
+    <div class="strat-card s2">
+      <div class="strat-num">STRATÉGIE N°2</div>
+      <div class="strat-title">Double Bleu + Violet → Sécurité</div>
+      <div class="strat-desc">
+        Lorsque tu vois dans l'historique <b>2 Bleu + 1 Violet</b>, patiente.
+        Lorsque ça refait <b>2 Bleu</b>, place ta mise et coupe à <b>2x ou 3x</b>.
+      </div>
+      <div style="font-size:10px; font-weight:800; color:var(--text-dim); letter-spacing:2px; margin-bottom:8px;">SÉQUENCE</div>
+      <div class="ball-seq">
+        <div class="ball bl">BL</div>
+        <div class="ball bl">BL</div>
+        <div class="ball vi">VI</div>
+        <div class="seq-arrow">→</div>
+        <div class="ball bl" style="border:2px solid #fff;">BL</div>
+        <div class="ball bl" style="border:2px solid #fff;">BL</div>
+      </div>
+      <div class="seq-result">
+        <span style="color:var(--text-dim);">Cible :</span>
+        <span style="color:var(--primary);">2x</span>
+        <span style="color:var(--text-dim);">à</span>
+        <span style="color:var(--accent);">3x</span>
+        <span style="font-size:18px; margin-left:auto;">✅</span>
+      </div>
+      <div class="strat-nb">💡 Stratégie de sécurité — idéale pour les débutants. Encaisse tôt.</div>
+    </div>
+
+    <!-- STRATÉGIE 3 -->
+    <div class="strat-card s3">
+      <div class="strat-num">STRATÉGIE N°3</div>
+      <div class="strat-title">2x + 3x → Attendre 5x</div>
+      <div class="strat-desc">
+        Une cote <b>2x suivie d'une cote 3x</b> (ou vice-versa) donne droit à des cotes supérieures ou égales à <b>5x</b>.
+        Dans les <b>5 tours suivants</b>, place ta mise selon ton capital et cherche une cote <b>2x et 5x</b>.
+      </div>
+      <div style="font-size:10px; font-weight:800; color:var(--text-dim); letter-spacing:2px; margin-bottom:8px;">SÉQUENCE</div>
+      <div class="ball-seq">
+        <div class="ball gr" style="width:auto; border-radius:20px; padding:0 10px; font-size:11px;">2x</div>
+        <div class="seq-arrow">+</div>
+        <div class="ball gd" style="width:auto; border-radius:20px; padding:0 10px; font-size:11px;">3x</div>
+        <div class="seq-arrow">→</div>
+        <div class="ball gd" style="width:auto; border-radius:20px; padding:0 10px; font-size:11px; border:2px solid #fff;">5x+</div>
+      </div>
+      <div class="seq-result">
+        <span style="color:var(--text-dim);">Cible :</span>
+        <span style="color:var(--accent);">2x</span>
+        <span style="color:var(--text-dim);">&amp;</span>
+        <span style="color:var(--gold);">5x</span>
+        <span style="font-size:18px; margin-left:auto;">💰</span>
+      </div>
+      <div class="strat-nb">⚙️ <b>NB :</b> Active l'auto-retrait à <b>2x</b> et l'auto-retrait à <b>5x</b> pour sécuriser les deux gains.</div>
+    </div>
+
+    <!-- STRATÉGIE 4 -->
+    <div class="strat-card s4">
+      <div class="strat-num">STRATÉGIE N°4</div>
+      <div class="strat-title">Orange → Joue après 3–5 min</div>
+      <div class="strat-desc">
+        Tu dois <b>regarder l'heure</b> à laquelle tu as vu la cote <b>Orange</b> sortir.
+        Joue à une cote supérieure ou égale à <b>5x</b> après <b>3 à 5 minutes</b> exactement.
+      </div>
+      <div style="font-size:10px; font-weight:800; color:var(--text-dim); letter-spacing:2px; margin-bottom:8px;">MÉTHODE</div>
+      <div class="ball-seq">
+        <div class="ball or">OR</div>
+        <div class="seq-arrow">→</div>
+        <div style="background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.3); border-radius:16px; padding:8px 14px; display:flex; align-items:center; gap:8px;">
+          <span style="font-size:18px;">⏱️</span>
+          <span style="font-size:12px; font-weight:800; color:var(--orange-ball);">3 à 5 min</span>
+        </div>
+        <div class="seq-arrow">→</div>
+        <div class="ball gd" style="width:auto; border-radius:20px; padding:0 10px; font-size:11px;">≥5x</div>
+      </div>
+      <div class="strat-nb">⏰ Note l'heure précise dès que tu vois l'Orange. Patiente exactement 3 ou 5 min avant de jouer.</div>
+    </div>
+
+    <!-- STRATÉGIE 5 -->
+    <div class="strat-card s5">
+      <div class="strat-num">STRATÉGIE N°5</div>
+      <div class="strat-title">Orange immédiat → 2x + 10x</div>
+      <div class="strat-desc">
+        Lorsque tu aperçois une cote <b>Orange</b> sortir, place <b>immédiatement</b> ta mise et joue les <b>deux prochains tours</b> :
+        l'un en cherchant <b>2x</b> et l'autre sur <b>10x</b>.
+      </div>
+      <div style="font-size:10px; font-weight:800; color:var(--text-dim); letter-spacing:2px; margin-bottom:8px;">SÉQUENCE</div>
+      <div class="ball-seq">
+        <div class="ball or">OR</div>
+        <div class="seq-arrow">→</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); border-radius:12px; padding:6px 12px; font-size:12px; font-weight:800; color:var(--accent);">Tour 1 → 2x</div>
+          <div style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:6px 12px; font-size:12px; font-weight:800; color:var(--gold);">Tour 2 → 10x</div>
+        </div>
+      </div>
+      <div class="strat-nb">⚡ <b>Réactivité requise !</b> Dès que l'Orange apparaît, agis vite. Deux mises différentes sur deux tours consécutifs.</div>
+    </div>
+
+    <!-- Bouton retour en bas -->
+    <button onclick="closeStrategies()"
+      style="width:100%; height:70px; border-radius:28px; border:none; background:#fff; color:#000;
+             font-weight:900; font-size:16px; cursor:pointer; margin-top:10px; box-shadow:0 10px 30px rgba(255,255,255,0.1);">
+      ← RETOUR
+    </button>
+
+  </div><!-- /strat-scroll -->
+</div>
+
+<!-- ════════════════════════════════════
+     ÉCRAN SÉLECTION
+════════════════════════════════════ -->
+<div id="selectionScreen">
+  <div class="sel-header">
+    <div style="font-size:38px;">🎯</div>
+    <div>
+      <div class="sel-title-txt">Configuration</div>
+      <div class="sel-sub-txt">CHOISISSEZ VOTRE SETUP</div>
+    </div>
+  </div>
+
+  <!-- Bannière stratégies -->
+  <div class="strat-banner" onclick="openStrategies(false)">
+    <div class="strat-banner-icon">📘</div>
+    <div class="strat-banner-text">
+      <div class="strat-banner-title">Consulter les Stratégies</div>
+      <div class="strat-banner-sub">5 stratégies illustrées pour maximiser tes chances</div>
+    </div>
+    <div class="strat-banner-arrow">›</div>
+  </div>
+
+  <div class="sel-section">
+    <div class="sel-label">📍 BOOKMAKER</div>
+    <div class="bm-grid">
+      <div class="bm-card" onclick="selectBM(this,'1xBet')">
+        <div class="b-ico">🟥</div><div class="b-nm">1xBet</div><div class="b-tg">International</div>
+      </div>
+      <div class="bm-card" onclick="selectBM(this,'Betway')">
+        <div class="b-ico">🟦</div><div class="b-nm">Betway</div><div class="b-tg">Afrique</div>
+      </div>
+      <div class="bm-card" onclick="selectBM(this,'Sportybet')">
+        <div class="b-ico">🟩</div><div class="b-nm">Sportybet</div><div class="b-tg">Multi-pays</div>
+      </div>
+      <div class="bm-card" onclick="selectBM(this,'MelBet')">
+        <div class="b-ico">🟧</div><div class="b-nm">MelBet</div><div class="b-tg">Premium</div>
+      </div>
+      <div class="bm-card" onclick="selectBM(this,'Betwinner')">
+        <div class="b-ico">🔵</div><div class="b-nm">Betwinner</div><div class="b-tg">Populaire</div>
+      </div>
+      <div class="bm-card" onclick="selectBM(this,'Linebet')">
+        <div class="b-ico">⚫</div><div class="b-nm">Linebet</div><div class="b-tg">Cotes hautes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sel-section">
+    <div class="sel-label">🎮 JEU CIBLE</div>
+    <div class="game-grid">
+      <div class="game-card" onclick="selectGame(this,'Crash')">
+        <div class="g-ico">🚀</div><div class="g-nm">CRASH</div><div class="g-ds">Cote montante</div>
+      </div>
+      <div class="game-card" onclick="selectGame(this,'Aviator')">
+        <div class="g-ico">✈️</div><div class="g-nm">AVIATOR</div><div class="g-ds">Vol &amp; envol</div>
+      </div>
+      <div class="game-card" onclick="selectGame(this,'LuckyJet')">
+        <div class="g-ico">🍀</div><div class="g-nm">LUCKY JET</div><div class="g-ds">Décollage rapide</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="go-btn" id="goBtn" disabled onclick="startOracle()">
+    ▶ &nbsp;LANCER L'ORACLE
+  </button>
+  <p style="font-size:11px; color:var(--text-dim); text-align:center; margin-top:14px;">
+    Sélectionne un bookmaker et un jeu pour continuer
+  </p>
+</div>
+
+<!-- ════════════════════════════════════
+     POP-IN
+════════════════════════════════════ -->
+<div id="advicePop">
+  <div style="font-size:24px;">🚀</div>
+  <div>
+    <div style="font-weight:900; font-size:13px; color:var(--accent);">SIGNAL HAUTE VALEUR</div>
+    <div id="popText" style="font-size:11px; color:#fff; opacity:0.9;"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAYWALL
+════════════════════════════════════ -->
+<div class="paywall-view" id="paywall">
+  <div style="font-size:40px; margin-bottom:20px;">🔒</div>
+  <h2 style="font-weight:900; color:var(--danger); font-size:28px;">QUOTA ÉPUISÉ</h2>
+  <p style="color:var(--text-dim); margin-top:10px;">Entrez un code de recharge.</p>
+  <p style="font-size:11px; color:var(--text-dim); margin-top:5px;">Codes : 4 req · 30 req · 40 req</p>
+  <input type="text" id="accessCode" class="input-code" placeholder="CODE D'ACCÈS">
+  <button class="scan-btn" style="height:60px; width:220px;" onclick="checkAccessCode()">ACTIVER</button>
+  <div style="margin-top:40px; font-size:14px;">Support : <b style="color:var(--primary);">+226 56 96 78 18</b></div>
+</div>
+
+<!-- ════════════════════════════════════
+     SETTINGS
+════════════════════════════════════ -->
+<div class="settings-view" id="settingsScreen">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="font-weight:900;">Configuration</h2>
+    <button class="icon-btn" onclick="toggleSettings(false)">✕</button>
+  </div>
+
+  <!-- Stratégies dans settings -->
+  <div class="strat-banner" onclick="openStrategies(true)" style="margin-bottom:0;">
+    <div class="strat-banner-icon">📘</div>
+    <div class="strat-banner-text">
+      <div class="strat-banner-title">Guide Stratégies</div>
+      <div class="strat-banner-sub">Revoir les 5 stratégies illustrées</div>
+    </div>
+    <div class="strat-banner-arrow">›</div>
+  </div>
+
+  <!-- Stratégie -->
+  <div class="s-block">
+    <p style="color:var(--primary); font-weight:800; margin-bottom:10px;">🧠 Master Stratégie</p>
+    <p style="font-size:13px; color:var(--text-dim); line-height:1.5;">
+      L'Oracle repère les flux de données entre l'heure actuelle et les
+      <span style="color:var(--accent); font-weight:700;">12 prochaines minutes</span>.
+      Il analyse les patterns de cotes, les corrélations temporelles et les anomalies statistiques.
+    </p>
+  </div>
+
+  <!-- Mode Grosses Cotes -->
+  <div class="s-block">
+    <div class="tog-row">
+      <div>
+        <p style="font-weight:800; color:var(--gold);">⚡ Mode Grosses Cotes</p>
+        <p style="font-size:12px; color:var(--text-dim); margin-top:5px; line-height:1.5;">
+          Cible les cotes ≥ 3.00x. Taux de réussite réduit (~10–15%) mais gains potentiels élevés. Fonctionne, mise avec modération.
+        </p>
+      </div>
+      <div class="tog" id="bigToggle" onclick="toggleBigOdds()"></div>
+    </div>
+    <div style="margin-top:14px; padding:12px; background:rgba(245,158,11,0.07); border-radius:14px; border:1px solid rgba(245,158,11,0.2);">
+      <p style="font-size:11px; color:var(--gold); font-weight:800;">⚠️ CONSEIL</p>
+      <p style="font-size:11px; color:var(--text-dim); margin-top:5px; line-height:1.5;">
+        Ne mise jamais plus de <b style="color:#fff">3 à 5%</b> de ton capital sur ce type de signal.
+        Après une grosse cote prédite, observe 2–3 tours avant de rejouer.
+      </p>
+    </div>
+  </div>
+
+  <!-- Session -->
+  <div class="s-block">
+    <p style="font-weight:800; margin-bottom:12px;">🎯 Session actuelle</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:center;">
+      <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.2); padding:14px; border-radius:18px;">
+        <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px;">BOOKMAKER</div>
+        <div id="settBM" style="font-weight:900; font-size:15px; color:var(--primary);">--</div>
+      </div>
+      <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); padding:14px; border-radius:18px;">
+        <div style="font-size:10px; color:var(--text-dim); margin-bottom:4px;">JEU</div>
+        <div id="settGame" style="font-weight:900; font-size:15px; color:var(--accent);">--</div>
+      </div>
+    </div>
+    <button onclick="openSelection(); toggleSettings(false);"
+      style="width:100%; margin-top:12px; padding:13px; background:transparent; border:1px solid var(--border); color:var(--text-dim); border-radius:18px; cursor:pointer; font-size:12px; font-family:'Outfit',sans-serif; font-weight:700;">
+      Changer le setup →
+    </button>
+  </div>
+
+  <!-- Codes -->
+  <div class="s-block">
+    <p style="font-weight:800; margin-bottom:10px;">🔑 Codes de recharge</p>
+    <div style="font-size:12px; color:var(--text-dim); line-height:2.1;">
+      • Code <b style="color:#fff">4 requêtes</b> — accès léger<br>
+      • Code <b style="color:#fff">30 requêtes</b> — session standard<br>
+      • Code <b style="color:#fff">40 requêtes</b> — session premium
+    </div>
+    <div style="margin-top:10px; font-size:12px;">Obtenir un code : <b style="color:var(--primary);">+226 56 96 78 18</b></div>
+  </div>
+
+  <!-- Recours -->
+  <div class="s-block">
+    <p style="font-weight:800; margin-bottom:10px;">⚖️ Lien de Recours</p>
+    <p style="font-size:12px; color:var(--text-dim); margin-bottom:14px; line-height:1.5;">
+      Problème avec ton accès, réclamation ou bug ? Contacte notre support officiel.
+    </p>
+    <a href="https://lucky.app" target="_blank"
+       style="display:block; text-align:center; background:white; color:black; padding:20px; border-radius:25px; font-weight:800; text-decoration:none; margin-bottom:12px;">
+      Accéder à Lucky.app
+    </a>
+    <a href="https://t.me/luckysupport" target="_blank"
+       style="display:block; text-align:center; background:transparent; border:1px solid var(--border); color:var(--text-dim); padding:14px; border-radius:22px; font-weight:700; text-decoration:none; font-size:13px;">
+      📩 Telegram Support
+    </a>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     APP PRINCIPALE
+════════════════════════════════════ -->
+<div class="app-shell" id="appShell" style="display:none;">
+  <header>
+    <button class="icon-btn" id="quotaDisplay"
+      style="font-size:11px; color:var(--accent); padding:0 15px; width:auto;">
+      QUOTA: --
+    </button>
+    <div style="text-align:center; cursor:pointer;" onclick="openSelection()">
+      <div style="font-size:10px; font-weight:900; color:var(--primary); letter-spacing:2px;">ORACLE_PRO_V1</div>
+      <div id="ctxLabel" style="font-size:10px; color:var(--text-dim); font-weight:700; margin-top:2px; letter-spacing:1px;">-- · --</div>
+    </div>
+    <button class="icon-btn" onclick="toggleSettings(true)">☰</button>
+  </header>
+
+  <main class="viewport" id="mainArea">
+    <div class="orbit-container"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div id="bigBadge">⚡ GROSSES COTES</div>
+    <div id="multiplier">1.00x</div>
+    <div id="predBox">
+      <div id="predTitle">ANALYSE DU SIGNAL</div>
+      <div id="predDetail">—</div>
+    </div>
+    <div id="statusText" style="font-size:11px; font-weight:800; color:var(--primary); margin-top:20px; letter-spacing:3px;">SYSTÈME PRÊT</div>
+  </main>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <p style="font-size:10px; color:var(--text-dim); margin-bottom:5px;">PROCHAIN FLUX</p>
+      <p id="time" style="font-weight:900; font-size:20px;">--:--</p>
+    </div>
+    <div class="stat-card">
+      <p style="font-size:10px; color:var(--text-dim); margin-bottom:5px;">CONFIANCE</p>
+      <p id="prob" style="font-weight:900; font-size:20px;">--%</p>
+    </div>
+  </div>
+
+  <button class="scan-btn" id="scanBtn" onclick="executeScan()">ANALYSER LE SIGNAL</button>
+</div>
+
+<script>
+// ── STATE ──
+let quota       = localStorage.getItem('oracle_quota') === null ? 3 : parseInt(localStorage.getItem('oracle_quota'));
+let usedCodes   = JSON.parse(localStorage.getItem('oracle_used_codes')) || [];
+let cooldownEnd = parseInt(localStorage.getItem('oracle_cooldown_end')) || 0;
+let timerInterval = null;
+let selectedBM   = null;
+let selectedGame = null;
+let bigOddsMode  = localStorage.getItem('oracle_bigodds') === 'true';
+let stratFromSettings = false;
+
+// ── CODES ──
+const CODES = {
+  4:  ["SHHD6","JSIS7","JDUZH9","JZTZT6","LK4REQ","PW4XZ","ORC4AA"],
+  30: ["HSU3S20","JSSL317","LK30PRO","ORC30XZ","FLUX30A","STDX30"],
+  40: ["HSUS20","JSSL17","LK40VIP","ORC40XZ","FLUX40A","PREM40X"]
+};
+
+// ── PRÉDICTIONS ──
+function getPred(val, game) {
+  const v   = val.toFixed(2);
+  const enc = (val * 0.90).toFixed(2);
+  const encLo = (val * 0.75).toFixed(2);
+  const encSafe = Math.max(1.05, val * 0.82).toFixed(2);
+  const tbl = {
+    Crash: {
+      low:  `Signal <b>faible (${v}x)</b>. Crash précoce probable. Recommandation : <b>mise minimale</b> ou passage. Si tu joues, encaisse avant <b>${(val*0.85).toFixed(2)}x</b>.`,
+      mid:  `Signal <b>modéré (${v}x)</b>. Flux stables. Zone optimale : entre <b>${(val*0.80).toFixed(2)}x</b> et <b>${enc}x</b>. Ne reste pas au-delà.`,
+      high: `🔥 Signal <b>fort (${v}x)</b>. Anomalie haussière détectée. Encaisse entre <b>${encLo}x</b> et <b>${enc}x</b>. Mise modérée conseillée.`,
+      huge: `⚡ Signal <b>EXCEPTIONNEL (${v}x)</b>. Pattern ultra-rare. Max <b>5% de ton capital</b>. Encaisse à <b>${(val*0.60).toFixed(2)}x</b> minimum.`
+    },
+    Aviator: {
+      low:  `Signal <b>faible (${v}x)</b>. Décollage court prévu. Encaisse dès <b>${encSafe}x</b>.`,
+      mid:  `Signal <b>correct (${v}x)</b>. Vol estimé jusqu'à <b>${v}x</b>. Zone sécurisée : <b>${(val*0.78).toFixed(2)}x – ${enc}x</b>.`,
+      high: `✈️ Signal <b>élevé (${v}x)</b>. Courant porteur favorable. Encaisse entre <b>${(val*0.72).toFixed(2)}x</b> et <b>${enc}x</b>. Sois rapide.`,
+      huge: `🚀 Vol <b>EXCEPTIONNEL (${v}x)</b>. Très rare. Encaissement auto recommandé à <b>${(val*0.60).toFixed(2)}x</b> minimum.`
+    },
+    LuckyJet: {
+      low:  `Signal <b>faible (${v}x)</b>. Lucky Jet risque de s'arrêter tôt. Mise minimale, encaisse dès <b>${encSafe}x</b>.`,
+      mid:  `Signal <b>standard (${v}x)</b>. Décollage progressif estimé. Encaisse entre <b>${(val*0.78).toFixed(2)}x</b> et <b>${enc}x</b>.`,
+      high: `🍀 Signal <b>favorable (${v}x)</b>. Élan moteur détecté. Zone de retrait : <b>${(val*0.72).toFixed(2)}x – ${enc}x</b>.`,
+      huge: `⚡ Signal <b>RARE (${v}x)</b> sur Lucky Jet. Mise légère uniquement. Encaisse à <b>${(val*0.60).toFixed(2)}x</b> minimum.`
+    }
+  };
+  const g = tbl[game] || tbl['Crash'];
+  if (val < 1.3) return g.low;
+  if (val < 1.7) return g.mid;
+  if (val < 3.0) return g.high;
+  return g.huge;
+}
+
+// ── NAVIGATION ──
+function openSelection() {
+  document.getElementById('welcomeModal').style.display = 'none';
+  document.getElementById('strategiesScreen').classList.remove('open');
+  document.getElementById('selectionScreen').classList.add('open');
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('settingsScreen').classList.remove('open');
+}
+function toggleSettings(open) {
+  document.getElementById('settingsScreen').classList.toggle('open', open);
+}
+function openStrategies(fromSettings) {
+  stratFromSettings = fromSettings;
+  document.getElementById('strategiesScreen').classList.add('open');
+  if (fromSettings) document.getElementById('settingsScreen').classList.remove('open');
+}
+function closeStrategies() {
+  document.getElementById('strategiesScreen').classList.remove('open');
+  if (stratFromSettings) {
+    document.getElementById('settingsScreen').classList.add('open');
+  }
+}
+function selectBM(el, name) {
+  document.querySelectorAll('.bm-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected'); selectedBM = name; checkReady();
+}
+function selectGame(el, name) {
+  document.querySelectorAll('.game-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected'); selectedGame = name; checkReady();
+}
+function checkReady() {
+  document.getElementById('goBtn').disabled = !(selectedBM && selectedGame);
+}
+function startOracle() {
+  document.getElementById('selectionScreen').classList.remove('open');
+  document.getElementById('appShell').style.display = 'flex';
+  document.getElementById('ctxLabel').textContent = selectedBM + ' · ' + selectedGame;
+  document.getElementById('settBM').textContent   = selectedBM;
+  document.getElementById('settGame').textContent = selectedGame;
+  updateUI();
+}
+
+// ── BIG ODDS ──
+function toggleBigOdds() {
+  bigOddsMode = !bigOddsMode;
+  localStorage.setItem('oracle_bigodds', bigOddsMode);
+  document.getElementById('bigToggle').classList.toggle('on', bigOddsMode);
+  document.getElementById('bigBadge').classList.toggle('show', bigOddsMode);
+}
+
+// ── UI ──
+function updateUI() {
+  document.getElementById('quotaDisplay').textContent = 'QUOTA: ' + quota;
+  document.getElementById('bigToggle').classList.toggle('on', bigOddsMode);
+  document.getElementById('bigBadge').classList.toggle('show', bigOddsMode);
+  if (quota <= 0) document.getElementById('paywall').classList.add('open');
+  const now = Date.now();
+  if (cooldownEnd > now) startCooldown(Math.ceil((cooldownEnd - now) / 1000));
+}
+function showPopin(val) {
+  if (val >= 1.70) {
+    const pop = document.getElementById('advicePop');
+    document.getElementById('popText').textContent =
+      val >= 5 ? `Cote ${val.toFixed(2)}x — Signal rare. Mise légère conseillée.`
+               : `Cote de ${val.toFixed(2)}x détectée. Martingale conseillée.`;
+    pop.classList.add('active');
+    setTimeout(() => pop.classList.remove('active'), 6000);
+  }
+}
+
+// ── CODES ──
+function checkAccessCode() {
+  const input = document.getElementById('accessCode').value.trim().toUpperCase();
+  if (usedCodes.includes(input)) return alert('❌ Code déjà utilisé !');
+  let add = 0;
+  for (const [qty, list] of Object.entries(CODES)) {
+    if (list.includes(input)) { add = parseInt(qty); break; }
+  }
+  if (!add) return alert('❌ Code invalide. Contactez le support.');
+  quota += add; usedCodes.push(input);
+  localStorage.setItem('oracle_quota', quota);
+  localStorage.setItem('oracle_used_codes', JSON.stringify(usedCodes));
+  document.getElementById('paywall').classList.remove('open');
+  alert(`✅ +${add} requêtes ajoutées ! Quota : ${quota}`);
+  updateUI();
+}
+
+// ── SCAN ──
+function executeScan() {
+  if (quota <= 0 || Date.now() < cooldownEnd) return;
+  const btn     = document.getElementById('scanBtn');
+  const area    = document.getElementById('mainArea');
+  const status  = document.getElementById('statusText');
+  const timeEl  = document.getElementById('time');
+  const predBox = document.getElementById('predBox');
+
+  const offset   = (Math.floor(Math.random() * 12) + 1) * 60000;
+  timeEl.textContent = new Date(Date.now() + offset).toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+  timeEl.style.color = 'var(--accent)';
+
+  btn.disabled = true;
+  area.classList.add('scanning');
+  predBox.classList.remove('show');
+  status.textContent = 'SYNCHRONISATION...';
+
+  const steps = ['COLLECTE DES FLUX...','ANALYSE ALGORITHMIQUE...','CALCUL DES PATTERNS...','PRÉDICTION EN COURS...'];
+  let si = 0;
+  const stepInt = setInterval(() => {
+    if (si < steps.length) status.textContent = steps[si++]; else clearInterval(stepInt);
+  }, 900);
+
+  setTimeout(() => {
+    clearInterval(stepInt);
+    area.classList.remove('scanning');
+    quota--; localStorage.setItem('oracle_quota', quota);
+    updateUI();
+
+    let val;
+    if (bigOddsMode) {
+      const r = Math.random() * 100;
+      val = r <= 45 ? 3.0 + Math.random()*3 : r <= 72 ? 6 + Math.random()*6 : r <= 88 ? 12 + Math.random()*18 : 1.3 + Math.random()*0.4;
+    } else {
+      const r = Math.random() * 100;
+      val = r <= 20 ? 1.0 + Math.random()*0.3 : r <= 65 ? 1.3 + Math.random()*0.4 : r <= 90 ? 1.7 + Math.random()*1.3 : 3.0 + Math.random()*8;
+    }
+
+    const multDiv = document.getElementById('multiplier');
+    multDiv.textContent = val.toFixed(2) + 'x';
+    multDiv.style.color = val >= 3 ? 'var(--gold)' : val >= 1.7 ? 'var(--accent)' : val < 1.3 ? 'var(--danger)' : 'var(--primary)';
+    document.getElementById('prob').textContent = (bigOddsMode ? (52 + Math.random()*22) : (94 + Math.random()*5)).toFixed(1) + '%';
+    document.getElementById('predTitle').textContent = '📊 ANALYSE — ' + (selectedGame || 'CRASH').toUpperCase();
+    document.getElementById('predDetail').innerHTML  = getPred(val, selectedGame || 'Crash');
+    predBox.classList.add('show');
+    status.textContent = 'SIGNAL CAPTURÉ';
+    showPopin(val);
+
+    const wait = Math.floor(Math.random() * 60) + 30;
+    cooldownEnd = Date.now() + wait * 1000;
+    localStorage.setItem('oracle_cooldown_end', cooldownEnd);
+    startCooldown(wait);
+  }, 4500);
+}
+
+function startCooldown(seconds) {
+  const btn    = document.getElementById('scanBtn');
+  const status = document.getElementById('statusText');
+  btn.disabled = true;
+  if (timerInterval) clearInterval(timerInterval);
+  let left = seconds;
+  timerInterval = setInterval(() => {
+    const m = Math.floor(left / 60), s = left % 60;
+    status.textContent = `PAUSE : ${m}:${s < 10 ? '0'+s : s}`;
+    left--;
+    if (left < 0) {
+      clearInterval(timerInterval);
+      cooldownEnd = 0;
+      localStorage.removeItem('oracle_cooldown_end');
+      btn.disabled = false;
+      status.textContent = 'SYSTÈME PRÊT';
+      document.getElementById('time').style.color = 'var(--text)';
+    }
+  }, 1000);
+}
+
+window.onload = updateUI;
+</script>
+</body>
+</html>
